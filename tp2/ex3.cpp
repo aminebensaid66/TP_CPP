@@ -1,6 +1,7 @@
 #include <iostream>
 #include <limits>
 #include <string>
+#include <vector>
 
 using namespace std;
 
@@ -24,7 +25,12 @@ public:
 		getline(cin, position);
 
 		cout << "Salaire: ";
-		cin >> salaire;
+		while (!(cin >> salaire)) {
+			cout << "Saisie invalide. Entrez un salaire numerique: ";
+			cin.clear();
+			cin.ignore(numeric_limits<streamsize>::max(), '\n');
+		}
+		cin.ignore(numeric_limits<streamsize>::max(), '\n');
 	}
 
 	void affiche_personnel() const {
@@ -41,52 +47,49 @@ void affiche_externe(Personnel p) {
 	p.affiche_personnel();
 }
 
-class Patron : public Personnel {
+class ListePersonnel {
 private:
-	double ba; 
-	string mv;   
+	vector<Personnel> liste;
 
 public:
-	Patron() : Personnel(), ba(0.0), mv("Non definie") {}
+	void remplir_liste_personnel() {
+		char reponse = 'O';
 
-	Patron(const string& n, const string& p, double s, double bonus, const string& marque)
-		: Personnel(n, p, s), ba(bonus), mv(marque) {}
+		while (reponse == 'O' || reponse == 'o') {
+			cout << "\nSaisie d'un personnel:" << '\n';
+			Personnel p;
+			p.saisie_personnel();
+			liste.push_back(p);
 
-	void saisie_patron() {
-		saisie_personnel();
-
-		cout << "Bonus annuel: ";
-		cin >> ba;
-
-		cout << "Marque voiture de fonction: ";
-		getline(cin >> ws, mv);
+			cout << "Voulez-vous continuer (O/N)? ";
+			cin >> reponse;
+			cin.ignore(numeric_limits<streamsize>::max(), '\n');
+		}
 	}
 
-	void affiche_patron() const {
-		cout << "\n--- Informations Patron ---" << '\n';
-		affiche_personnel();
-		cout << "Bonus annuel: " << ba << '\n';
-		cout << "Marque voiture de fonction: " << mv << '\n';
+	void afficher_liste_personnel() {
+		if (liste.empty()) {
+			cout << "\nLa liste du personnel est vide." << '\n';
+			return;
+		}
+
+		cout << "\n===== Liste du personnel =====" << '\n';
+		int index = 1;
+		for (vector<Personnel>::iterator it = liste.begin(); it != liste.end(); ++it) {
+			cout << "\nPersonnel " << index++ << ":" << '\n';
+			it->affiche_personnel();
+		}
 	}
 };
 
 int main() {
-	Personnel p1;
-	Patron patron1;
+	ListePersonnel liste_personnel;
 
-	cout << "=== Saisie Personnel ===" << '\n';
-	p1.saisie_personnel();
+	cout << "=== Remplissage de la liste du personnel ===" << '\n';
+	liste_personnel.remplir_liste_personnel();
 
-	cout << "\n=== Affichage Personnel ===" << '\n';
-	p1.affiche_personnel();
-
-	affiche_externe(p1);
-
-	cout << "\n=== Saisie Patron ===" << '\n';
-	patron1.saisie_patron();
-
-	cout << "\n=== Affichage Patron ===" << '\n';
-	patron1.affiche_patron();
+	cout << "\n=== Affichage de la liste du personnel ===" << '\n';
+	liste_personnel.afficher_liste_personnel();
 
 	return 0;
 }
